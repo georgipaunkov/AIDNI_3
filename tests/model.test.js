@@ -1,0 +1,11 @@
+const M = require('../model.js'), assert = require('node:assert/strict'), s = M.initial();
+assert(M.add(s, 1)); assert.deepEqual(M.recommendations(s).map(x => x.target), [2, 6]); assert(!M.add(s, 5));
+M.recommendations(s).forEach(r => M.event(s, 'recommendation_view', r.target));
+assert(M.add(s, 2, true)); assert(!M.recommendations(s).some(r => r.target === 2));
+assert.equal(M.total(s), 7080); assert.equal(M.count(s), 2); assert.equal(M.placeOrder(s), null);
+s.user = true; s.delivery = { recipient: 'Демо', city: 'Скопје', address: 'Демо', method: 'standard' };
+let o = M.placeOrder(s); assert(o); assert.equal(o.total, 7230); assert.equal(s.inventory[1], 11); assert.equal(s.inventory[2], 17); assert.equal(M.count(s), 0);
+assert.equal(o.paymentStatus, 'paid'); assert.equal(o.shipmentStatus, 'created'); M.nextShipment(o); assert.equal(o.shipmentStatus, 'shipped'); assert(o.tracking); M.nextShipment(o); M.nextShipment(o); assert.equal(o.shipmentStatus, 'delivered'); assert(!M.nextShipment(o));
+assert.equal(M.report(s).recSales, 2490); assert.equal(M.report(s).rate, .5); assert.equal(M.report(s).delivered, 1);
+const t = M.initial(); M.add(t, 1); t.inventory[1] = 0; t.user = true; t.delivery = { method: 'express' }; assert(!M.validate(t)); assert.equal(M.placeOrder(t), null);
+console.log('All model tests passed.');
